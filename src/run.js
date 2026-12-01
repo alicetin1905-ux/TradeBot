@@ -247,6 +247,19 @@ async function runCommands(client, st, events) {
         tags: ['octagonal_sign'],
       }]);
       if (failed.length) continue;
+    } else if (c.action === 'adjust') {
+      // One-off correction of the tracked balance for something that wasn't a
+      // bot trade (e.g. a manual trade on the same Bybit account):
+      // { "action": "adjust", "amount": -36.33, "note": "..." }. Not a trade,
+      // so it stays out of the trade stats; kept in account.adjustments.
+      const amount = +c.amount;
+      if (!Number.isFinite(amount) || Math.abs(amount) > 1000) {
+        events.push({ symbol: '-', type: 'error', reason: `adjust ${c.id}: amount must be a number of at most 1000` });
+      } else {
+        st.account.balance += amount;
+        st.account.adjustments = [...(st.account.adjustments || []), { at: Date.now(), amount, note: c.note || '' }];
+        events.push({ symbol: '-', type: 'info', reason: `balance adjusted by ${amount} (${c.note || 'manual'})` });
+      }
     } else if (c.action === 'rebook') {
       // Re-check a closed position whose fills never got booked (dropped from
       // closing): { "action": "rebook", "position": { ...as it was in closing.json } }.

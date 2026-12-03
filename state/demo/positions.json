@@ -32,8 +32,8 @@
       "t3": "251f89e1-1dff-4caa-83ad-880ce1aa1a34"
     },
     "tickSize": 0.00001,
-    "markPrice": 0.06725,
-    "unrealisedPnl": 10.79274
+    "markPrice": 0.06844,
+    "unrealisedPnl": -4.496975
   },
   "BLURUSDT": {
     "symbol": "BLURUSDT",
@@ -68,7 +68,43 @@
       "t3": "6cf582c7-7158-4bd2-9d5d-39f952136532"
     },
     "tickSize": 0.000001,
-    "markPrice": 0.003776,
-    "unrealisedPnl": 17.30976
+    "markPrice": 0.003932,
+    "unrealisedPnl": 0
+  },
+  "CHZUSDT": {
+    "symbol": "CHZUSDT",
+    "bias": -1,
+    "entry": 0.00831,
+    "stop": 0.00878,
+    "initialStop": 0.00878,
+    "t1": 0.0076,
+    "t2": 0.00713,
+    "t3": 0.00666,
+    "qtyTotal": 110781,
+    "qtyRemaining": 110781,
+    "qtyT1": 27695,
+    "qtyT2": 27695,
+    "qtyT3": 55391,
+    "margin": 92.059011,
+    "notional": 920.59011,
+    "riskAmt": 52.067069999999994,
+    "filled": {
+      "t1": false,
+      "t2": false,
+      "t3": false
+    },
+    "breakeven": false,
+    "beAfter": "t1",
+    "openedAt": 1796328901629,
+    "score": -71,
+    "orders": {
+      "entry": "fbbf192e-d927-40e2-87d4-a9a76c2dcfbc",
+      "t1": "d6ad8535-d46a-47a9-a80b-00578258d406",
+      "t2": "143a4a59-92b4-4297-9942-3c2d0c3f21fa",
+      "t3": "ea29dcf2-9e13-4463-b2d4-9b17540c6313"
+    },
+    "tickSize": 0.00001,
+    "markPrice": 0.00838,
+    "unrealisedPnl": -7.75467
   }
 }

@@ -1,51 +1,15 @@
 {
-  "DYDXUSDT": {
-    "symbol": "DYDXUSDT",
-    "bias": -1,
-    "entry": 0.06809,
-    "stop": 0.06795,
-    "initialStop": 0.07225,
-    "t1": 0.06185,
-    "t2": 0.05768,
-    "t3": 0.05352,
-    "qtyTotal": 12848.5,
-    "qtyRemaining": 9636.4,
-    "qtyT1": 3212.1,
-    "qtyT2": 3212.1,
-    "qtyT3": 6424.3,
-    "margin": 87.48543649999999,
-    "notional": 874.8543649999999,
-    "riskAmt": 53.44975999999996,
-    "filled": {
-      "t1": true,
-      "t2": false,
-      "t3": false
-    },
-    "breakeven": true,
-    "beAfter": "t1",
-    "openedAt": 1796305801689,
-    "score": -78,
-    "orders": {
-      "entry": "2eac4805-d0a5-47eb-bc4b-e38a9393d56b",
-      "t1": "fdf3889a-dca8-4c9f-8c2e-9001f21673af",
-      "t2": "b19a9cf1-b3a5-4b9f-9857-06badd00cf81",
-      "t3": "251f89e1-1dff-4caa-83ad-880ce1aa1a34"
-    },
-    "tickSize": 0.00001,
-    "markPrice": 0.06029,
-    "unrealisedPnl": 75.16392
-  },
   "BLURUSDT": {
     "symbol": "BLURUSDT",
     "bias": -1,
     "entry": 0.003932,
-    "stop": 0.004414,
+    "stop": 0.003924,
     "initialStop": 0.004414,
     "t1": 0.003209,
     "t2": 0.002727,
     "t3": 0.002245,
     "qtyTotal": 110960,
-    "qtyRemaining": 110960,
+    "qtyRemaining": 83220,
     "qtyT1": 27740,
     "qtyT2": 27740,
     "qtyT3": 55480,
@@ -53,11 +17,11 @@
     "notional": 436.29472,
     "riskAmt": 53.48272000000007,
     "filled": {
-      "t1": false,
+      "t1": true,
       "t2": false,
       "t3": false
     },
-    "breakeven": false,
+    "breakeven": true,
     "beAfter": "t1",
     "openedAt": 1796312101590,
     "score": -70,
@@ -68,20 +32,20 @@
       "t3": "6cf582c7-7158-4bd2-9d5d-39f952136532"
     },
     "tickSize": 0.000001,
-    "markPrice": 0.00341,
-    "unrealisedPnl": 57.92112
+    "markPrice": 0.003246,
+    "unrealisedPnl": 57.08892
   },
   "CHZUSDT": {
     "symbol": "CHZUSDT",
     "bias": -1,
     "entry": 0.00831,
-    "stop": 0.00829,
+    "stop": 0.0076,
     "initialStop": 0.00878,
     "t1": 0.0076,
     "t2": 0.00713,
     "t3": 0.00666,
     "qtyTotal": 110781,
-    "qtyRemaining": 83086,
+    "qtyRemaining": 55391,
     "qtyT1": 27695,
     "qtyT2": 27695,
     "qtyT3": 55391,
@@ -90,7 +54,7 @@
     "riskAmt": 52.067069999999994,
     "filled": {
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": false
     },
     "breakeven": true,
@@ -104,7 +68,8 @@
       "t3": "ea29dcf2-9e13-4463-b2d4-9b17540c6313"
     },
     "tickSize": 0.00001,
-    "markPrice": 0.00761,
-    "unrealisedPnl": 58.1602
+    "markPrice": 0.0069,
+    "unrealisedPnl": 78.10131,
+    "lockedT1": true
   }
 }

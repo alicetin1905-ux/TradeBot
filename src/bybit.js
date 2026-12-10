@@ -90,10 +90,14 @@ function createClient({ apiKey, apiSecret, env = 'demo', fetchImpl = fetch }) {
       const acct = r.list && r.list[0];
       if (!acct) throw new Error('no UNIFIED wallet on this account');
       const usdt = (acct.coin || []).find(c => c.coin === 'USDT') || {};
-      return {
-        equity: num(usdt.equity || acct.totalEquity),
-        available: num(acct.totalAvailableBalance),
-      };
+      // Account-level totals (totalAvailableBalance etc.) are only filled in
+      // cross / portfolio margin; in ISOLATED_MARGIN Bybit returns "" for them
+      // (seen live from 4 Dec: every entry blocked as "$0 free"). Then the
+      // free USDT is the wallet minus what positions and orders hold.
+      const available = acct.totalAvailableBalance !== '' && acct.totalAvailableBalance != null
+        ? num(acct.totalAvailableBalance)
+        : Math.max(0, num(usdt.walletBalance) - num(usdt.totalPositionIM) - num(usdt.totalOrderIM) - num(usdt.locked));
+      return { equity: num(usdt.equity || acct.totalEquity), available };
     },
 
     // Open linear USDT positions, keyed by symbol (one-way mode).

@@ -1069,3 +1069,14 @@ test('closing: a new trade on the same coin does not overwrite an older one stil
   assert.notEqual(st.closing.XRPUSDT.openedAt, old.openedAt, 'newer trade under the plain symbol');
   void ex;
 });
+
+test('wallet: in isolated margin (account totals empty) free margin comes from the USDT coin', async () => {
+  const fetchImpl = async () => ({ status: 200, text: async () => JSON.stringify({ retCode: 0, result: { list: [{
+    accountType: 'UNIFIED', totalEquity: '2441.18', totalAvailableBalance: '', totalMarginBalance: '', totalInitialMargin: '',
+    coin: [{ coin: 'USDT', equity: '2442.86', walletBalance: '2395.26', totalPositionIM: '32.94', totalOrderIM: '0', locked: '0' }],
+  }] } }) });
+  const c = createClient({ env: 'demo', apiKey: 'key', apiSecret: 'sec', fetchImpl });
+  const w = await c.getWallet();
+  assert.equal(w.equity, 2442.86);
+  assert.ok(Math.abs(w.available - 2362.32) < 0.01, 'wallet minus position and order margin, not 0');
+});

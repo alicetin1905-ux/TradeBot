@@ -1080,3 +1080,34 @@ test('wallet: in isolated margin (account totals empty) free margin comes from t
   assert.equal(w.equity, 2442.86);
   assert.ok(Math.abs(w.available - 2362.32) < 0.01, 'wallet minus position and order margin, not 0');
 });
+
+test('health: alarm on "no free margin" while slots are free, once, then all-clear', () => {
+  const health = require('../src/health');
+  const st = freshState();
+  st.account.exchangeEquity = st.account.balance;
+  const hold = [{ symbol: 'XRPUSDT', type: 'hold', reason: 'not enough free margin for a full $90 trade ($0 free)' }];
+  let m = health.check(st, hold, 1000);
+  assert.equal(m.length, 1);
+  assert.match(m[0].title, /no free margin/);
+  assert.equal(health.check(st, hold, 2000).length, 0, 'no repeat within REPEAT_H');
+  assert.equal(health.check(st, hold, 2000 + health.REPEAT_H * 3600000).length, 1, 'reminder after REPEAT_H');
+  m = health.check(st, [], 3000 + health.REPEAT_H * 3600000);
+  assert.equal(m.length, 1);
+  assert.match(m[0].title, /free margin is back/);
+  // all slots full: a margin hold is normal, no alarm
+  for (let i = 0; i < config.PORTFOLIO.MAX_OPEN_POSITIONS; i++) st.positions['C' + i] = { unrealisedPnl: 0 };
+  assert.equal(health.check(st, hold, 9e12).length, 0);
+});
+
+test('health: balance mismatch with Bybit alarms only after two runs in a row', () => {
+  const health = require('../src/health');
+  const st = freshState();
+  st.positions.XRPUSDT = { unrealisedPnl: 10 };
+  st.account.exchangeEquity = st.account.balance + 10 - 36.33; // e.g. a manual trade on the account
+  assert.equal(health.check(st, [], 1000).length, 0, 'first run: could be a fill not booked yet');
+  const m = health.check(st, [], 2000);
+  assert.equal(m.length, 1);
+  assert.match(m[0].message, /-36\.33/);
+  st.account.exchangeEquity = st.account.balance + 10 + 2; // within $5
+  assert.match(health.check(st, [], 3000)[0].title, /matches Bybit again/);
+});

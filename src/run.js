@@ -34,6 +34,7 @@ const atlasScore = require('./atlasScore');
 const strategy = require('./strategy');
 const exchange = require('./exchange');
 const notify = require('./notify');
+const health = require('./health');
 const shadow = require('./shadow');
 const liqdata = require('./liqdata');
 const summary = require('./summary');
@@ -325,10 +326,12 @@ async function run() {
   } catch (err) { console.log('liquidation tracking:', err.message); }
   const daily = summary.due(st);
   strategy.rememberSignals(st.usedSignals, {}, { ...st.pending, ...st.positions }); // mark what just opened (or is waiting to fill)
+  const alarms = health.check(st, events); // no free margin / balance off from Bybit
 
   saveState(st);
   printSummary(events, st);
   await notify.send(events, st);
+  if (alarms.length) await notify.push(alarms);
   if (daily) await notify.push([daily]);
   else if (config.NOTIFY.HOURLY_STATUS && summary.statusDue()) await notify.push([summary.hourly(st)]);
 }

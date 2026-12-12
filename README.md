@@ -202,6 +202,13 @@ GitHub every 30 minutes and alerts when the last hourly run is over ~2h old
 (repeats every 6h, all-clear when it's back). GitHub may start scheduled
 runs late, so the alarm can lag.
 
+**Health alarms** (`src/health.js`, after every hourly run): a push when an
+entry is refused for lack of free margin while slots are still free (e.g.
+Bybit set to isolated margin, open orders or a manual trade holding the
+margin), and when the tracked balance + open P&L differs from Bybit's equity
+by more than $5 for two runs in a row. Reminder every 12h, all-clear when
+it's resolved.
+
 Every entry, T1/T2 fill and exit is pushed to the **ntfy** app
 (`src/notify.js`): install ntfy, subscribe to the topic in `config.js` →
 `NOTIFY.NTFY_TOPIC`, and alerts arrive even with the phone locked. Set

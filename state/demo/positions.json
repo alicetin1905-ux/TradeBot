@@ -3,13 +3,13 @@
     "symbol": "GALAUSDT",
     "bias": -1,
     "entry": 0.00115,
-    "stop": 0.001148,
+    "stop": 0.00107,
     "initialStop": 0.001203,
     "t1": 0.00107,
     "t2": 0.001017,
     "t3": 0.000964,
     "qtyTotal": 1127246,
-    "qtyRemaining": 845435,
+    "qtyRemaining": 563624,
     "qtyT1": 281811,
     "qtyT2": 281811,
     "qtyT3": 563624,
@@ -18,7 +18,7 @@
     "riskAmt": 59.74403800000011,
     "filled": {
       "t1": true,
-      "t2": false,
+      "t2": true,
       "t3": false
     },
     "breakeven": true,
@@ -32,8 +32,9 @@
       "t3": "2ee5b6ce-c2e6-4e63-b415-6029af3832b5"
     },
     "tickSize": 0.000001,
-    "markPrice": 0.001023,
-    "unrealisedPnl": 107.370245
+    "markPrice": 0.001017,
+    "unrealisedPnl": 74.961992,
+    "lockedT1": true
   },
   "AXSUSDT": {
     "symbol": "AXSUSDT",
@@ -68,8 +69,8 @@
       "t3": "07fd7c18-de80-4c57-b5a7-585a1fd97371"
     },
     "tickSize": 0.0001,
-    "markPrice": 0.4845,
-    "unrealisedPnl": 59.78214
+    "markPrice": 0.4874,
+    "unrealisedPnl": 53.52336
   },
   "XRPUSDT": {
     "symbol": "XRPUSDT",
@@ -104,7 +105,7 @@
       "t3": "f6cc6d53-aac1-4185-9e30-3e419a73b4fa"
     },
     "tickSize": 0.0001,
-    "markPrice": 0.7363,
-    "unrealisedPnl": 66.8479
+    "markPrice": 0.7386,
+    "unrealisedPnl": 63.39284
   }
 }

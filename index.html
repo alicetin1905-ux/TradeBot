@@ -160,6 +160,7 @@
   .posStats .k{ font-size:9px; letter-spacing:0.07em; text-transform:uppercase; color:var(--text-tertiary); }
   .posStats .v{ font-family:var(--mono); font-size:11.5px; margin-top:2px; }
   .posStats .stat.hit .v{ color:var(--bot); }
+  .posStats .tpTaken{ font-size:10.5px; font-weight:600; margin-top:1px; }
   .posCard .posFoot{
     margin-top:9px; padding-top:9px; border-top:1px solid var(--border);
     font-family:var(--mono); font-size:10px; color:var(--text-tertiary); display:flex; justify-content:space-between; gap:8px;
@@ -786,6 +787,20 @@
       var stat = function (label, value, hit) {
         return '<div class="stat' + (hit ? ' hit' : '') + '"><div class="k">' + label + '</div><div class="v">' + value + '</div></div>';
       };
+      // USDT already taken at each target: this position's booked fills (trades.json)
+      var taken = { t1: null, t2: null, t3: null }, takenSum = 0;
+      (live.trades || []).forEach(function (t) {
+        if (t.symbol !== pos.symbol || t.openedAt !== pos.openedAt) return;
+        var m = /^T([123]) hit/.exec(t.reason || '');
+        if (m) taken['t' + m[1]] = (taken['t' + m[1]] || 0) + t.pnl;
+        takenSum += t.pnl;
+      });
+      var tStat = function (k) {
+        var hit = pos.filled && pos.filled[k];
+        var extra = taken[k] != null ? '<div class="tpTaken ' + pnlClass(taken[k]) + '">' + fmtSigned(taken[k]) + '</div>'
+          : hit ? '<div class="tpTaken flat">booking…</div>' : '';
+        return stat(k.toUpperCase(), fmtPrice(pos[k]) + (hit ? ' ✓' : '') + extra, hit);
+      };
 
       return (
         '<div class="posCard' + ring + '">' +
@@ -794,11 +809,10 @@
             '<span class="posAge">' + timeAgo(pos.openedAt) + '</span>' +
           '</div>' +
           markHtml +
+          (takenSum ? '<div class="entryNote">taken so far <span class="' + pnlClass(takenSum) + '">' + fmtSigned(takenSum) + '</span></div>' : '') +
           '<div class="posStats">' +
             stat('Stop', fmtPrice(pos.stop)) +
-            stat('T1', fmtPrice(pos.t1), pos.filled && pos.filled.t1) +
-            stat('T2', fmtPrice(pos.t2), pos.filled && pos.filled.t2) +
-            stat('T3', fmtPrice(pos.t3), pos.filled && pos.filled.t3) +
+            tStat('t1') + tStat('t2') + tStat('t3') +
             stat('Risk', fmtMoney(pos.riskAmt)) +
             stat('Margin', fmtMoney(pos.margin)) +
             // Whole market on the exchange (not this position): 24h volume, 24h change, open interest.
@@ -1159,6 +1173,7 @@
       renderSettings(account);
       renderCoins(positions, scores, markPrices, account);
       live.pending = results[5] || {};
+      live.trades = trades;
       renderOpenPositions(positions, markPrices, live.pending);
       renderPerformance(trades, started);
       renderCoinStats(trades);

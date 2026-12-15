@@ -1,8 +1,8 @@
 {
   "SOLUSDT": {
-    "score": -67,
+    "score": -61,
     "bias": -1,
-    "at": 1797372062955,
+    "at": 1797375662456,
     "src": "bybit",
     "atr": 1.26091,
     "adx": 29.3,
@@ -13,20 +13,20 @@
       "code": "limit",
       "why": "already 4 shorts open (max 4 in one direction)"
     },
-    "wait": "stale",
-    "why": "signal candle closed 122 min ago — new entries only right after a 4H close"
+    "wait": "weak",
+    "why": "score -61 is below the entry minimum of 65"
   },
   "DOGEUSDT": {
     "score": -72,
     "bias": -1,
-    "at": 1797372063427,
-    "src": "bybit",
-    "atr": 0.0010258,
-    "adx": 28.8,
+    "at": 1797375663681,
+    "src": "okx",
+    "atr": 0.00103019,
+    "adx": 28.6,
     "candle": 1797350400000,
     "check": {
       "candle": 1797350400000,
-      "at": 1797372092006,
+      "at": 1797375691949,
       "code": "used",
       "why": "already traded this signal — waits for the score to go neutral or flip first"
     },
@@ -43,134 +43,134 @@
     "candle": 1796011200000
   },
   "ENAUSDT": {
-    "score": -4,
+    "score": -7,
     "bias": 0,
-    "at": 1797372065013,
-    "src": "okx",
-    "atr": 0.00371323,
-    "adx": 21.6,
+    "at": 1797375664174,
+    "src": "bybit",
+    "atr": 0.00372404,
+    "adx": 21.4,
     "candle": 1797350400000
   },
   "WLDUSDT": {
-    "score": -68,
+    "score": -62,
     "bias": -1,
-    "at": 1797372066445,
-    "src": "okx",
-    "atr": 0.00603117,
-    "adx": 22.6,
+    "at": 1797375664644,
+    "src": "bybit",
+    "atr": 0.0060215,
+    "adx": 22.2,
     "candle": 1797350400000,
-    "wait": "stale",
-    "why": "signal candle closed 122 min ago — new entries only right after a 4H close"
+    "wait": "weak",
+    "why": "score -62 is below the entry minimum of 65"
   },
   "DYDXUSDT": {
     "score": -60,
     "bias": -1,
-    "at": 1797372067338,
+    "at": 1797375665901,
     "src": "bybit",
     "atr": 0.00167647,
     "adx": 17.6,
     "candle": 1797350400000
   },
   "GALAUSDT": {
-    "score": -49,
+    "score": -52,
     "bias": -1,
-    "at": 1797372068435,
+    "at": 1797375666851,
     "src": "bybit",
     "atr": 0.0000259623,
     "adx": 37.2,
     "candle": 1797350400000
   },
   "EGLDUSDT": {
-    "score": -47,
+    "score": -35,
     "bias": -1,
-    "at": 1797372069601,
-    "src": "okx",
-    "atr": 0.0433222,
-    "adx": 19.5,
+    "at": 1797375667581,
+    "src": "bybit",
+    "atr": 0.0434806,
+    "adx": 19.1,
     "candle": 1797350400000,
     "wait": "weak",
-    "why": "score -47 is below the entry minimum of 65"
+    "why": "score -35 is below the entry minimum of 65"
   },
   "NEARUSDT": {
-    "score": -49,
+    "score": -60,
     "bias": -1,
-    "at": 1797372071389,
-    "src": "okx",
-    "atr": 0.0821787,
-    "adx": 35.5,
+    "at": 1797375668454,
+    "src": "bybit",
+    "atr": 0.0829292,
+    "adx": 35.6,
     "candle": 1797350400000,
     "wait": "weak",
-    "why": "score -49 is below the entry minimum of 65"
+    "why": "score -60 is below the entry minimum of 65"
   },
   "XLMUSDT": {
-    "score": -56,
+    "score": -54,
     "bias": -1,
-    "at": 1797372072953,
-    "src": "bybit",
-    "atr": 0.00237184,
-    "adx": 21,
+    "at": 1797375669801,
+    "src": "okx",
+    "atr": 0.00232392,
+    "adx": 21.1,
     "candle": 1797350400000,
     "wait": "weak",
-    "why": "score -56 is below the entry minimum of 65"
+    "why": "score -54 is below the entry minimum of 65"
   },
   "BLURUSDT": {
-    "score": -62,
+    "score": -65,
     "bias": -1,
-    "at": 1797372074228,
+    "at": 1797375671416,
     "src": "bybit",
     "atr": 0.000104564,
     "adx": 21.6,
     "candle": 1797350400000,
     "check": {
       "candle": 1797350400000,
-      "at": 1797364891663,
+      "at": 1797375691949,
       "code": "used",
       "why": "already traded this signal — waits for the score to go neutral or flip first"
     },
-    "wait": "weak",
-    "why": "score -62 is below the entry minimum of 65"
+    "wait": "used",
+    "why": "already traded this signal — waits for the score to go neutral or flip first"
   },
   "SANDUSDT": {
-    "score": -58,
+    "score": -53,
     "bias": -1,
-    "at": 1797372075022,
-    "src": "bybit",
-    "atr": 0.000635136,
-    "adx": 24,
+    "at": 1797375672345,
+    "src": "okx",
+    "atr": 0.000634193,
+    "adx": 24.2,
     "candle": 1797350400000,
     "wait": "weak",
-    "why": "score -58 is below the entry minimum of 65"
+    "why": "score -53 is below the entry minimum of 65"
   },
   "AXSUSDT": {
-    "score": -43,
+    "score": -32,
     "bias": -1,
-    "at": 1797372076100,
-    "src": "bybit",
-    "atr": 0.0118475,
-    "adx": 21.5,
+    "at": 1797375673201,
+    "src": "okx",
+    "atr": 0.0111447,
+    "adx": 22,
     "candle": 1797350400000
   },
   "ZILUSDT": {
-    "score": -36,
+    "score": -33,
     "bias": -1,
-    "at": 1797372077994,
-    "src": "okx",
-    "atr": 0.0000261858,
-    "adx": 16.8,
+    "at": 1797375675229,
+    "src": "bybit",
+    "atr": 0.000025967,
+    "adx": 16.1,
     "candle": 1797350400000,
     "wait": "weak",
-    "why": "score -36 is below the entry minimum of 65"
+    "why": "score -33 is below the entry minimum of 65"
   },
   "CHZUSDT": {
-    "score": -54,
+    "score": -60,
     "bias": -1,
-    "at": 1797372078979,
-    "src": "okx",
-    "atr": 0.000155553,
-    "adx": 22.1,
+    "at": 1797375676615,
+    "src": "bybit",
+    "atr": 0.000154134,
+    "adx": 21.1,
     "candle": 1797350400000,
     "wait": "weak",
-    "why": "score -54 is below the entry minimum of 65"
+    "why": "score -60 is below the entry minimum of 65"
   },
   "POPCATUSDT": {
     "score": -76,
@@ -189,12 +189,12 @@
     "wait": "stale"
   },
   "GRAMUSDT": {
-    "score": -75,
+    "score": -70,
     "bias": -1,
-    "at": 1797372080326,
-    "src": "bybit",
-    "atr": 0.0184446,
-    "adx": 21.2,
+    "at": 1797375678235,
+    "src": "okx",
+    "atr": 0.0185423,
+    "adx": 21.4,
     "candle": 1797350400000,
     "check": {
       "candle": 1797350400000,
@@ -203,7 +203,7 @@
       "why": "price is 2.6× ATR from the signal price (max 1×) — too late to take it"
     },
     "wait": "stale",
-    "why": "signal candle closed 122 min ago — new entries only right after a 4H close"
+    "why": "signal candle closed 182 min ago — new entries only right after a 4H close"
   },
   "AEROUSDT": {
     "score": -32,
@@ -214,55 +214,55 @@
     "wait": "weak"
   },
   "1000PEPEUSDT": {
-    "score": -43,
+    "score": -38,
     "bias": -1,
-    "at": 1797372081348,
+    "at": 1797375680307,
     "src": "bybit",
     "atr": 0.000100784,
     "adx": 16.3,
     "candle": 1797350400000,
     "wait": "weak",
-    "why": "score -43 is below the entry minimum of 65"
+    "why": "score -38 is below the entry minimum of 65"
   },
   "BTCUSDT": {
-    "score": -61,
+    "score": -59,
     "bias": -1,
-    "at": 1797372090375,
+    "at": 1797375690222,
     "src": "bybit",
     "atr": 1070.45,
     "adx": 25.7,
     "candle": 1797350400000
   },
   "KAITOUSDT": {
-    "score": -58,
+    "score": -61,
     "bias": -1,
-    "at": 1797372083082,
+    "at": 1797375681339,
     "src": "bybit",
     "atr": 0.00355212,
     "adx": 16.2,
     "candle": 1797350400000,
     "wait": "weak",
-    "why": "score -58 is below the entry minimum of 65"
+    "why": "score -61 is below the entry minimum of 65"
   },
   "XRPUSDT": {
     "score": -66,
     "bias": -1,
-    "at": 1797372084476,
+    "at": 1797375682693,
     "src": "bybit",
     "atr": 0.0148072,
     "adx": 22.4,
     "candle": 1797350400000
   },
   "ATOMUSDT": {
-    "score": -57,
+    "score": -47,
     "bias": -1,
-    "at": 1797372085381,
+    "at": 1797375683829,
     "src": "bybit",
     "atr": 0.0202168,
     "adx": 17.2,
     "candle": 1797350400000,
     "wait": "weak",
-    "why": "score -57 is below the entry minimum of 65"
+    "why": "score -47 is below the entry minimum of 65"
   },
   "1000BONKUSDT": {
     "score": -14,
@@ -274,9 +274,9 @@
     "candle": 1796011200000
   },
   "ORDIUSDT": {
-    "score": -66,
+    "score": -71,
     "bias": -1,
-    "at": 1797372086823,
+    "at": 1797375684885,
     "src": "bybit",
     "atr": 0.0558537,
     "adx": 27.4,
@@ -288,12 +288,12 @@
       "why": "price is 1.7× ATR from the signal price (max 1×) — too late to take it"
     },
     "wait": "stale",
-    "why": "signal candle closed 122 min ago — new entries only right after a 4H close"
+    "why": "signal candle closed 182 min ago — new entries only right after a 4H close"
   },
   "MANAUSDT": {
     "score": -42,
     "bias": -1,
-    "at": 1797372087269,
+    "at": 1797375686155,
     "src": "bybit",
     "atr": 0.000896113,
     "adx": 30.7,
@@ -302,12 +302,12 @@
     "why": "score -42 is below the entry minimum of 65"
   },
   "HBARUSDT": {
-    "score": -71,
+    "score": -61,
     "bias": -1,
-    "at": 1797372089145,
-    "src": "okx",
-    "atr": 0.00092112,
-    "adx": 14.8,
+    "at": 1797375687042,
+    "src": "bybit",
+    "atr": 0.000913975,
+    "adx": 14.7,
     "candle": 1797350400000,
     "check": {
       "candle": 1797350400000,
@@ -315,18 +315,18 @@
       "code": "chase",
       "why": "price is 2.1× ATR from the signal price (max 1×) — too late to take it"
     },
-    "wait": "stale",
-    "why": "signal candle closed 122 min ago — new entries only right after a 4H close"
+    "wait": "weak",
+    "why": "score -61 is below the entry minimum of 65"
   },
   "FILUSDT": {
-    "score": -56,
+    "score": -64,
     "bias": -1,
-    "at": 1797372089596,
+    "at": 1797375689121,
     "src": "bybit",
     "atr": 0.0118028,
     "adx": 20.7,
     "candle": 1797350400000,
     "wait": "weak",
-    "why": "score -56 is below the entry minimum of 65"
+    "why": "score -64 is below the entry minimum of 65"
   }
 }

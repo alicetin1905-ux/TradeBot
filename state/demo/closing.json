@@ -1,1 +1,77 @@
-{}
+{
+  "GALAUSDT": {
+    "symbol": "GALAUSDT",
+    "bias": -1,
+    "entry": 0.00115,
+    "stop": 0.00107,
+    "initialStop": 0.001203,
+    "t1": 0.00107,
+    "t2": 0.001017,
+    "t3": 0.000964,
+    "qtyTotal": 1127246,
+    "qtyRemaining": 563624,
+    "qtyT1": 281811,
+    "qtyT2": 281811,
+    "qtyT3": 563624,
+    "margin": 129.63329,
+    "notional": 1296.3328999999999,
+    "riskAmt": 59.74403800000011,
+    "filled": {
+      "t1": true,
+      "t2": true,
+      "t3": false
+    },
+    "breakeven": true,
+    "beAfter": "t1",
+    "openedAt": 1796951101792,
+    "score": -67,
+    "orders": {
+      "entry": "8eed5c62-3c58-44d8-bd17-3786f3d1b739",
+      "t1": "a44793d4-0a6f-446d-8bab-f455cb4af996",
+      "t2": "61d1d9ab-c0bc-45f0-82b3-629b5ad9b580",
+      "t3": "2ee5b6ce-c2e6-4e63-b415-6029af3832b5"
+    },
+    "tickSize": 0.000001,
+    "markPrice": 0.00105,
+    "unrealisedPnl": 56.3624,
+    "lockedT1": true,
+    "closedDetectedAt": 1797389101788
+  },
+  "AXSUSDT": {
+    "symbol": "AXSUSDT",
+    "bias": -1,
+    "entry": 0.5122,
+    "stop": 0.5112,
+    "initialStop": 0.533,
+    "t1": 0.481,
+    "t2": 0.4602,
+    "t3": 0.4394,
+    "qtyTotal": 2877.6,
+    "qtyRemaining": 2158.2,
+    "qtyT1": 719.4,
+    "qtyT2": 719.4,
+    "qtyT3": 1438.8,
+    "margin": 147.390672,
+    "notional": 1473.90672,
+    "riskAmt": 59.85408000000012,
+    "filled": {
+      "t1": true,
+      "t2": false,
+      "t3": false
+    },
+    "breakeven": true,
+    "beAfter": "t1",
+    "openedAt": 1796962501807,
+    "score": -72,
+    "orders": {
+      "entry": "a679e604-2daf-43ae-a7ac-da425f4e5e82",
+      "t1": "648cf73b-956f-41ba-a6ee-8440a5b269b2",
+      "t2": "5dd062e1-3d7a-4a5e-bbc4-09e78e313d0d",
+      "t3": "07fd7c18-de80-4c57-b5a7-585a1fd97371"
+    },
+    "tickSize": 0.0001,
+    "markPrice": 0.5093,
+    "unrealisedPnl": 6.25878,
+    "closedDetectedAt": 1797389101788
+  }
+}

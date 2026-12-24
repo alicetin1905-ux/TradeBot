@@ -910,7 +910,9 @@ async function main() {
       tot++; if (sum <= live) worse++; if (ll && ww / ll <= 0.52) pfLow++;
     }
     L.push('', `Over 2020-2026 (${all.length} trades), ${(worse / tot * 100).toFixed(1)}% of all runs of ${N} trades in a row lost ${-live}R or more, and ${(pfLow / tot * 100).toFixed(1)}% had a PF of 0.52 or lower.`);
-    fs.writeFileSync(path.join(OUT, 'LIVE_COMPARE.md'), L.join('\n') + '\n');
+    // --compare-out FILE: write the comparison there instead (scripts/weekly-report.js)
+    const outFile = args.includes('--compare-out') ? args[args.indexOf('--compare-out') + 1] : path.join(OUT, 'LIVE_COMPARE.md');
+    fs.writeFileSync(outFile, L.join('\n') + '\n');
     console.log(L.join('\n'));
     return;
   }

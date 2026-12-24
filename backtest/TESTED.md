@@ -1,0 +1,52 @@
+# Ideas already tested
+
+Read this before proposing a change. Full tables are in the file named per row;
+older tests used the setup of that moment (score 65 unless noted), so compare a
+row only with the "live" row in its own file. "Robust" = better over the whole
+period, in both 2020-23 and 2024-26, and on both halves of the coins.
+
+## Live now, because it was robust
+| idea | result | file |
+|---|---|---|
+| Entry score 65 (was 50) | higher PF, about the same money | SCORE_NOW, SCORE_SCAN |
+| Pullback limit 0.3 ATR, valid 4h | PF 1.34 -> 1.40, worst drop 36.8% -> 28.6% | LIMIT_ROBUST |
+| ADX < 40 | PF 1.44 -> 1.49; 35 / 45 / 50 checked too | ADX_LAB |
+| Breakeven at entry +0.2% after T1, stop to T1 after T2 | part of every later baseline | EXIT_LAB, TUNE |
+| Targets 1.5 / 2.5 / 3.5R, 25 / 25 / 50% | best mix of drop and profit | COMBO, TP_GRID |
+
+## Tested and not adopted
+| idea | result | file |
+|---|---|---|
+| Chase limit 0.75 / 1.5 / 2 / 3 ATR or off | 1 ATR is best | CHASE_LAB |
+| Stop 1.25 / 2 / 2.5 ATR | 1.5 ATR is best | STOP_LAB |
+| Close on a neutral score | worst drop 28.6% -> 42% | STOP_LAB |
+| Signal-flip exit only before T1, or no flip exit | PF 1.42 / 1.32 vs 1.44 | FLIP_LAB |
+| Time stop (12h-72h without T1) | all much worse | TIME_STOP |
+| Breakeven at +50 / 75 / 100 / 150% on margin | not better on both halves | BE_ROE_LAB |
+| Daily trend: 1D score or EMA20 / 50 / 200 | less money, PF not robust | DAY_LAB |
+| Market breadth 20-50% | lower or equal PF | PF2_BREADTH |
+| Volume >= 0.7x average | second half of the coins worse | PF3_LAB |
+| Score 65-74 only with volume | no gain | PF3_LAB |
+| Min score 70 / 75 | PF 1.41 / 1.49 vs 1.44, much less money | PF3_LAB |
+| Skip Sun + Mon, or the 08 UTC close | likely chance | PF3_LAB |
+| Skip weekends, night or US evening | no gain | PF_LAB |
+| ATR above / below normal | no gain | PF_LAB |
+| Score rising before entry; entry on a +40 jump | no gain / not robust | SCORE_RISE, SCORE_JUMP_ROBUST |
+| Cooldown per coin after a stop (12-48h) | halves disagree | COOL_LAB |
+| Pause after a losing streak | small gain in some versions, owner declined | STREAK_ROBUST |
+| BTC cooldown, stricter BTC line | less money, PF not better | BTC_COOL, BTC_LINE |
+| Funding-rate filter (Hyperliquid data, 2023+) | halves disagree | FUND_LAB |
+| Long / short separate score | halves disagree | PF2_LS |
+| Risk by score strength | same PF, lower drop, less money | PF2_SIZE |
+| Correlation cap per coin group | no effect | PF2_CORR |
+| 3 per direction, 1-2 new per candle, 4 open | less money or not robust | SLOT_LAB2, SLOTS |
+| Margin cap as % of the balance | worst drop about 58% | MARGIN_LAB |
+| Graded score | worse than classic | SCORE_GRADED_21, SCORE_LAB |
+
+## Coins
+Added: ATOM, ORDI, MANA, HBAR, FIL. Removed: AERO, POPCAT, SUI, 1000BONK (the
+last two were the only losers in the 25-coin run, PF better without them on both
+halves). Tested alone, not added: ALGO, PENGU, STX, JUP, AVAX, LINK, INJ, AAVE,
+TIA, ADA, OP, LTC, BNB, ETH, ARB and others (NEW_COINS_LIVE, ADD_CHECK).
+
+New results: add a row here.

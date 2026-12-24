@@ -62,8 +62,12 @@ async function fetchHistory(symbol, fromMs) {
   let after = '';
   for (let page = 0; page < 1500; page++) { // up to ~17 years of 1H candles
     const url = `https://www.okx.com/api/v5/market/history-candles?instId=${instId}&bar=1H&limit=100${after ? '&after=' + after : ''}`;
-    const d = await (await fetch(url)).json();
-    if (d.code !== '0') throw new Error(`${symbol}: ${d.msg}`);
+    let d;
+    for (let tries = 0; ; tries++) { // rate limit or a dropped connection: wait and ask again
+      try { d = await (await fetch(url)).json(); if (d.code === '0') break; } catch (err) { d = { msg: err.message, retry: true }; }
+      if (tries >= 5 || !(d.retry || d.code === '50011')) throw new Error(`${symbol}: ${d.msg}`);
+      await new Promise(r => setTimeout(r, 2000 * (tries + 1)));
+    }
     if (!d.data.length) break;
     let fresh = 0;
     for (const k of d.data) {
@@ -778,6 +782,13 @@ const BE_ROE_LAB = args.includes('--be-roe-lab');
 // --fund-lab: funding-rate filters (Hyperliquid funding, backtest/funding-hl/, from mid 2023;
 // coins without data are never blocked); written to backtest/FUND_LAB.md.
 const FUND_LAB = args.includes('--fund-lab');
+// --try FILE.json: test ideas against the live setup, 6 years + both halves of the coins.
+// FILE = [{ "label": "ADX < 35", "rules": { "maxAdx": 35 } }, ...] (at most 4; rule names in
+// TRY_KEYS below). Used by the weekly review; written to backtest/TRY.md or --compare-out.
+const TRY = args.includes('--try') ? args[args.indexOf('--try') + 1] : null;
+const TRY_KEYS = ['minScore', 'minScoreLong', 'minScoreShort', 'limit', 'beBufferPct', 'maxAdx', 'minAdx', 'chaseAtr', 'stopAtr', 'targetsR', 'split', 'breakevenAfter',
+  'lockT1AfterT2', 'noFlip', 'flipBeforeT1', 'timeStopH', 'timeStopLossOnly', 'neutralExit', 'beAtRoe', 'trail', 'maxOpen', 'maxSameDir', 'maxNewPerCandle', 'btcFilter', 'btcLine', 'btcCool',
+  'volMin', 'volBand', 'tier', 'skipDays', 'skipCloseHours', 'noWeekend', 'coolH', 'coolBothDirs', 'coolAnyLoss', 'streakPause', 'breadth', 'riskByScore', 'groups', 'groupMax', 'ddThrottle', 'coins'];
 const LIVE_COMPARE = args.includes('--live-compare') ? args[args.indexOf('--live-compare') + 1] : null;
 const PF2_PART = args.includes('--part') ? args[args.indexOf('--part') + 1] : 'breadth';
 const COINSET = args.includes('--coinset') ? String(args[args.indexOf('--coinset') + 1] || '').split(',').filter(Boolean).map(x => x.toUpperCase().replace(/USDT$/, '') + 'USDT') : null;
@@ -799,19 +810,23 @@ async function main() {
   const start = now - DAYS * 24 * HOUR;
   const from = start - (LOOKBACK * (TF_DAY ? 24 : 4) + 48) * HOUR; // warm-up for the 4H (or 1D) series too
   const series = {};
-  for (const s of [...symbols]) {
-    process.stderr.write(`fetching ${s}… `);
-    let h1;
-    try { h1 = (await fetchHistory(s, from)).filter(c => c.t >= from); } catch (err) {
-      if (!CANDIDATES.includes(s) && !(COINSET || []).includes(s)) throw err;
-      process.stderr.write(`skipped (${err.message})\n`); symbols.splice(symbols.indexOf(s), 1); continue;
+  // two coins at a time: about 7 requests/s, under OKX's 10/s for candle history
+  const todo = [...symbols];
+  await Promise.all([1, 2].map(async () => {
+    for (let s; (s = todo.shift());) {
+      try {
+        const h1 = (await fetchHistory(s, from)).filter(c => c.t >= from);
+        process.stderr.write(`fetched ${s}: ${h1.length} 1H candles\n`);
+        series[s] = { h1 };
+      } catch (err) {
+        if (!CANDIDATES.includes(s) && !(COINSET || []).includes(s)) throw err;
+        process.stderr.write(`skipped ${s} (${err.message})\n`); symbols.splice(symbols.indexOf(s), 1);
+      }
     }
-    process.stderr.write(`${h1.length} 1H candles\n`);
-    series[s] = { h1 };
-  }
+  }));
   for (const s of symbols) {
     process.stderr.write(`scoring ${s}…\n`);
-    series[s].sig1 = SCORE_LAB ? new Map() : TF_COMPARE ? precompute(s, series[s].h1, 1, start) : SCAN || COINS || TP_GRID || ANALYZE || SCORE_SCAN || SCORE_WF || EXIT_LAB || RISK_GRID || LEV_GRID || DD_LAB || RISK_STARTS || COIN_WF || SCORE_MOM || LAB2 || LAB3 || TF_DAY || PER_CANDLE || COINSET || TUNE || COMBO || SPLIT || SLOTS || BTC_COOL || BTC_LINE || TIME_STOP || SCORE_JUMP || SCORE_JUMP_ROB || PF_LAB || SCORE_RISE || LIMIT_ROB || LIVE_NOW || STOP_LAB || STREAK_ROB || SCORE_NOW || NEW_COINS || ADD_CHECK || CHASE_LAB || DROP_CHECK || FLIP_LAB || DAY_LAB || COOL_LAB || PF2_LAB || MARGIN_LAB || LEAK || PF3_LAB || ADX_LAB || SLOT_LAB2 || LIVE_COMPARE || BE_ROE_LAB || FUND_LAB ? new Map() : precompute(s, series[s].h1, 1, start); // the scan only uses 4H
+    series[s].sig1 = SCORE_LAB ? new Map() : TF_COMPARE ? precompute(s, series[s].h1, 1, start) : SCAN || COINS || TP_GRID || ANALYZE || SCORE_SCAN || SCORE_WF || EXIT_LAB || RISK_GRID || LEV_GRID || DD_LAB || RISK_STARTS || COIN_WF || SCORE_MOM || LAB2 || LAB3 || TF_DAY || PER_CANDLE || COINSET || TUNE || COMBO || SPLIT || SLOTS || BTC_COOL || BTC_LINE || TIME_STOP || SCORE_JUMP || SCORE_JUMP_ROB || PF_LAB || SCORE_RISE || LIMIT_ROB || LIVE_NOW || STOP_LAB || STREAK_ROB || SCORE_NOW || NEW_COINS || ADD_CHECK || CHASE_LAB || DROP_CHECK || FLIP_LAB || DAY_LAB || COOL_LAB || PF2_LAB || MARGIN_LAB || LEAK || PF3_LAB || ADX_LAB || SLOT_LAB2 || LIVE_COMPARE || BE_ROE_LAB || FUND_LAB || TRY ? new Map() : precompute(s, series[s].h1, 1, start); // the scan only uses 4H
     series[s].sig4 = SCORE_LAB ? precompute(s, to4h(series[s].h1), 4, start, { h1: series[s].h1, mode: LAB_MODE, mtfTrim: LAB_MTF }) : precompute(s, to4h(series[s].h1), 4, start);
     if (FUND_LAB) series[s].fund = loadFunding(s);
     if (DAY_LAB) series[s].dEma = dailyEma(to1d(series[s].h1));
@@ -888,6 +903,22 @@ async function main() {
       ['only 100% ROE (no breakeven at T1)', { ...NOW, beAtRoe: 100, breakevenAfter: null }],
       ...halves(['+ 100% ROE', { beAtRoe: 100 }], ['+ 50% ROE', { beAtRoe: 50 }]),
     ], series, times, start, now, 'BE_ROE_LAB.md', 'Live setup (score 65, limit 0.3 ATR 4h, BE +0.2% after T1, ADX < 40, 10x, ' + all.length + ' coins). ROE = open profit on the margin; at 10x, 100% ROE = a 10% price move. Whichever comes first (T1 or the ROE level) moves the stop to entry + 0.2%.');
+  }
+  if (TRY) {
+    const ideas = JSON.parse(fs.readFileSync(TRY, 'utf8'));
+    if (!Array.isArray(ideas) || !ideas.length || ideas.length > 4) throw new Error('--try: a list of 1 to 4 ideas');
+    for (const x of ideas) for (const k of Object.keys(x.rules || {})) if (!TRY_KEYS.includes(k)) throw new Error(`--try: unknown rule "${k}" (allowed: ${TRY_KEYS.join(', ')})`);
+    const NOW = { minScore: liveSetting('ENTRY_MIN_SCORE'), beBufferPct: liveSetting('BREAKEVEN_BUFFER_PCT') || 0, maxAdx: liveSetting('ADX_MAX') || null,
+      limit: liveSetting('LIMIT_ENTRY_ATR') > 0 ? { atr: liveSetting('LIMIT_ENTRY_ATR'), hours: liveSetting('LIMIT_ENTRY_HOURS') || 4 } : null };
+    const all = config.SYMBOLS, n = Math.ceil(all.length / 2), half = [all.slice(0, n), all.slice(n)];
+    const V = [['A  live', { ...NOW }], ...ideas.map(x => [x.label, { ...NOW, ...x.rules }])];
+    half.forEach((list, i) => {
+      const name = i ? 'second half' : 'first half';
+      V.push([`-- ${name} of the coins --`, null], ['live, ' + name, { ...NOW, coins: list }]);
+      for (const x of ideas) V.push([x.label + ', ' + name, { ...NOW, ...x.rules, coins: (x.rules.coins || all).filter(c => list.includes(c) || (!all.includes(c) && i === 0)) }]);
+    });
+    return variantTable('Ideas from the weekly review vs the live setup', V, series, times, start, now, args.includes('--compare-out') ? args[args.indexOf('--compare-out') + 1] : 'TRY.md',
+      'Robust = better than live over the whole period, in both 20-23 and 24-26, and on both halves of the coins.');
   }
   if (LIVE_COMPARE) {
     const P = config.PORTFOLIO, from = Date.parse(LIVE_COMPARE + 'T00:00:00Z');
@@ -1908,7 +1939,7 @@ function variantTable(title, V, series, times, start, end, file, note) {
   const out = L.join('\n');
   console.log(out);
   fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(path.join(OUT, file), `# ${title}\n\n\`\`\`\n` + out + '\n\`\`\`\n');
+  fs.writeFileSync(path.resolve(OUT, file), `# ${title}\n\n\`\`\`\n` + out + '\n\`\`\`\n');
 }
 
 // Candidate coins on the current live setup (score 65, pullback limit 0.3 ATR

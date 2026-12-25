@@ -930,7 +930,7 @@ async function main() {
     for (const x of recent.tradeList) L.push(`| ${new Date(x.openedAt).toISOString().slice(0, 16)} | ${x.symbol.replace('USDT', '')} | ${x.bias === 1 ? 'long' : 'short'} | ${x.pnl.toFixed(2)} | ${x.path} |`);
     const w = recent.tradeList.filter(x => x.pnl > 0), l = recent.tradeList.filter(x => x.pnl <= 0);
     const gw = w.reduce((a, x) => a + x.pnl, 0), gl = -l.reduce((a, x) => a + x.pnl, 0);
-    L.push('', `Backtest, this period: ${recent.tradeList.length} closed trades, ${w.length} won / ${l.length} lost, net $${recent.net.toFixed(2)}, PF ${gl ? (gw / gl).toFixed(2) : '-'}${recent.open ? ', ' + recent.open + ' still open' : ''}.`);
+    L.push('', `Backtest, this period: ${recent.tradeList.length} closed trades, ${w.length} won / ${l.length} lost, net $${recent.net.toFixed(2)}, PF ${gl ? (gw / gl).toFixed(2) : '-'}${recent.stillOpen ? ", " + recent.stillOpen + " still open" : ""}.`);
     // how often N consecutive trades over 2020-2026 were this bad ($100 fixed risk; R = P&L / $100)
     const all = simulate(series, config.SYMBOLS, times, { ...R, riskUsd: 100, riskPct: null }).tradeList.sort((a, b) => a.closedAt - b.closedAt).map(x => x.pnl / 100);
     const N = +(args[args.indexOf('--n') + 1] || 17), live = +(args[args.indexOf('--live-r') + 1] || -5.3);

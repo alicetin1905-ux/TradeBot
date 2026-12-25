@@ -47,6 +47,20 @@ period, in both 2020-23 and 2024-26, and on both halves of the coins.
 | Coin cooldown 24h after a stop, both directions | PF 1.58 vs 1.56, no gain on the second half of the coins; 48h does not confirm it | reports/weekly/2026-12-25.md |
 | Coin cooldown 48h after a stop, both directions | PF 1.56 = live, 2024-26 lower, less money | reports/weekly/2026-12-25.md |
 
+## Combinations of two weak spots (PAIR_LAB, 25 Dec 2026)
+157 pairs of 22 conditions on 1,923 trades. Three lose in both periods (chance gives 0, and 3 or more in 2% of
+random shuffles). Skipping them hardly matters: they are only 8 to 10 trades a year each.
+| skip trades with | PF (live 1.56) | end balance (live $96,778) | verdict |
+|---|---|---|---|
+| chase > 0.75 ATR + weekend | 1.59 | $97,464 | 2024-26 not better |
+| score 70-75 + volume < 0.7x | 1.56 | $92,896 | no gain |
+| volume < 0.7x + chase > 0.75 ATR | 1.59 | $97,728 | a little better everywhere, too small to act on; first in line if live agrees |
+| score 70-75 + weekend | 1.59 | $97,969 | second half of the coins not better |
+| score 70-75 + BTC score < 25 | 1.60 | $98,710 | a little better, but 65-70 does not show it, so likely chance |
+| the first three together | 1.61 | $96,772 | PF up, same money, bigger drop on the first half of the coins |
+
+`--try` can test other combinations with "skipPairs" (condition names: PAIR_CONDS in scripts/backtest.js).
+
 ## Coins
 Added: ATOM, ORDI, MANA, HBAR, FIL. Removed: AERO, POPCAT, SUI, 1000BONK (the
 last two were the only losers in the 25-coin run, PF better without them on both

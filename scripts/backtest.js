@@ -488,6 +488,10 @@ function simulate(series, symbols, times, rules) {
       // chase: R.chaseAtr overrides MAX_CHASE_ATR (null = off)
       const chaseOk = R.chaseAtr === undefined ? sig.gate.chase : R.chaseAtr === null || sig.chaseDist <= R.chaseAtr;
       if (!chaseOk || (R.useFib && !sig.gate.fib)) continue;
+      if (R.skipPairs) {
+        const x = pairCtx(series, s, sig, t);
+        if (R.skipPairs.some(pair => pair.every(k => PAIR_CONDS[k](x)))) continue;
+      }
       if (R.minAdx && !(sig.adx >= R.minAdx)) continue;
       if (R.btcMinAdx && !(btc && btc.adx >= R.btcMinAdx)) continue;
       if (R.volMin && !(sig.vr >= R.volMin)) continue;
@@ -788,7 +792,40 @@ const FUND_LAB = args.includes('--fund-lab');
 const TRY = args.includes('--try') ? args[args.indexOf('--try') + 1] : null;
 const TRY_KEYS = ['minScore', 'minScoreLong', 'minScoreShort', 'limit', 'beBufferPct', 'maxAdx', 'minAdx', 'chaseAtr', 'stopAtr', 'targetsR', 'split', 'breakevenAfter',
   'lockT1AfterT2', 'noFlip', 'flipBeforeT1', 'timeStopH', 'timeStopLossOnly', 'neutralExit', 'beAtRoe', 'trail', 'maxOpen', 'maxSameDir', 'maxNewPerCandle', 'btcFilter', 'btcLine', 'btcCool',
-  'volMin', 'volBand', 'tier', 'skipDays', 'skipCloseHours', 'noWeekend', 'coolH', 'coolBothDirs', 'coolAnyLoss', 'streakPause', 'breadth', 'riskByScore', 'groups', 'groupMax', 'ddThrottle', 'coins'];
+  'volMin', 'volBand', 'tier', 'skipDays', 'skipCloseHours', 'noWeekend', 'coolH', 'coolBothDirs', 'coolAnyLoss', 'streakPause', 'breadth', 'riskByScore', 'groups', 'groupMax', 'ddThrottle', 'coins', 'skipPairs'];
+// --pair-lab: do two weak spots together mark losing trades? Looks for them in 2020-23, checks on
+// 2024-26 and against shuffled results, then backtests skipping the worst ones. Writes PAIR_LAB.md.
+const PAIR_LAB = args.includes('--pair-lab');
+// Conditions known when the signal closes. x: { sig, bias, btc (BTC score in the trade's direction),
+// dScore (score change vs the previous 4H candle, same), close (Date of the signal close) }
+const PAIR_CONDS = {
+  'score < 70': x => Math.abs(x.sig.score) < 70,
+  'score 70-75': x => Math.abs(x.sig.score) >= 70 && Math.abs(x.sig.score) < 75,
+  'volume < 0.7x': x => x.sig.vr != null && x.sig.vr < 0.7,
+  'volume < 1x': x => x.sig.vr != null && x.sig.vr < 1,
+  'chase > 0.5 ATR': x => x.sig.chaseDist > 0.5,
+  'chase > 0.75 ATR': x => x.sig.chaseDist > 0.75,
+  'ADX < 20': x => x.sig.adx != null && x.sig.adx < 20,
+  'ADX 30-40': x => x.sig.adx != null && x.sig.adx >= 30,
+  'ATR > 3.5%': x => x.sig.atr / x.sig.close > 0.035,
+  'ATR > 5%': x => x.sig.atr / x.sig.close > 0.05,
+  'stop < 4%': x => Math.abs(1 - x.sig.ratio.stop) < 0.04,
+  'stop > 6%': x => Math.abs(1 - x.sig.ratio.stop) > 0.06,
+  'BTC score < 25 with it': x => x.btc != null && x.btc < 25,
+  'BTC score > 75 with it': x => x.btc != null && x.btc >= 75,
+  'score gained < 10': x => x.dScore != null && x.dScore < 10,
+  'score gained 20-40': x => x.dScore != null && x.dScore >= 20 && x.dScore < 40,
+  '4H Supertrend against': x => x.sig.st4 != null && x.sig.st4 !== x.bias,
+  'long': x => x.bias === 1,
+  'short': x => x.bias === -1,
+  'close 08 UTC': x => x.close.getUTCHours() === 8,
+  'close 00-04 UTC': x => x.close.getUTCHours() < 5,
+  'weekend': x => [0, 6].includes(x.close.getUTCDay()),
+};
+function pairCtx(series, symbol, sig, t) {
+  const b = series.BTCUSDT && series.BTCUSDT.sig4.get(t), q = series[symbol].sig4.get(t - 4 * HOUR);
+  return { sig, bias: sig.bias, btc: b ? b.score * sig.bias : null, dScore: q ? (sig.score - q.score) * sig.bias : null, close: new Date(t + HOUR) };
+}
 const LIVE_COMPARE = args.includes('--live-compare') ? args[args.indexOf('--live-compare') + 1] : null;
 const PF2_PART = args.includes('--part') ? args[args.indexOf('--part') + 1] : 'breadth';
 const COINSET = args.includes('--coinset') ? String(args[args.indexOf('--coinset') + 1] || '').split(',').filter(Boolean).map(x => x.toUpperCase().replace(/USDT$/, '') + 'USDT') : null;
@@ -826,7 +863,7 @@ async function main() {
   }));
   for (const s of symbols) {
     process.stderr.write(`scoring ${s}…\n`);
-    series[s].sig1 = SCORE_LAB ? new Map() : TF_COMPARE ? precompute(s, series[s].h1, 1, start) : SCAN || COINS || TP_GRID || ANALYZE || SCORE_SCAN || SCORE_WF || EXIT_LAB || RISK_GRID || LEV_GRID || DD_LAB || RISK_STARTS || COIN_WF || SCORE_MOM || LAB2 || LAB3 || TF_DAY || PER_CANDLE || COINSET || TUNE || COMBO || SPLIT || SLOTS || BTC_COOL || BTC_LINE || TIME_STOP || SCORE_JUMP || SCORE_JUMP_ROB || PF_LAB || SCORE_RISE || LIMIT_ROB || LIVE_NOW || STOP_LAB || STREAK_ROB || SCORE_NOW || NEW_COINS || ADD_CHECK || CHASE_LAB || DROP_CHECK || FLIP_LAB || DAY_LAB || COOL_LAB || PF2_LAB || MARGIN_LAB || LEAK || PF3_LAB || ADX_LAB || SLOT_LAB2 || LIVE_COMPARE || BE_ROE_LAB || FUND_LAB || TRY ? new Map() : precompute(s, series[s].h1, 1, start); // the scan only uses 4H
+    series[s].sig1 = SCORE_LAB ? new Map() : TF_COMPARE ? precompute(s, series[s].h1, 1, start) : SCAN || COINS || TP_GRID || ANALYZE || SCORE_SCAN || SCORE_WF || EXIT_LAB || RISK_GRID || LEV_GRID || DD_LAB || RISK_STARTS || COIN_WF || SCORE_MOM || LAB2 || LAB3 || TF_DAY || PER_CANDLE || COINSET || TUNE || COMBO || SPLIT || SLOTS || BTC_COOL || BTC_LINE || TIME_STOP || SCORE_JUMP || SCORE_JUMP_ROB || PF_LAB || SCORE_RISE || LIMIT_ROB || LIVE_NOW || STOP_LAB || STREAK_ROB || SCORE_NOW || NEW_COINS || ADD_CHECK || CHASE_LAB || DROP_CHECK || FLIP_LAB || DAY_LAB || COOL_LAB || PF2_LAB || MARGIN_LAB || LEAK || PF3_LAB || ADX_LAB || SLOT_LAB2 || LIVE_COMPARE || BE_ROE_LAB || FUND_LAB || TRY || PAIR_LAB ? new Map() : precompute(s, series[s].h1, 1, start); // the scan only uses 4H
     series[s].sig4 = SCORE_LAB ? precompute(s, to4h(series[s].h1), 4, start, { h1: series[s].h1, mode: LAB_MODE, mtfTrim: LAB_MTF }) : precompute(s, to4h(series[s].h1), 4, start);
     if (FUND_LAB) series[s].fund = loadFunding(s);
     if (DAY_LAB) series[s].dEma = dailyEma(to1d(series[s].h1));
@@ -908,6 +945,8 @@ async function main() {
     const ideas = JSON.parse(fs.readFileSync(TRY, 'utf8'));
     if (!Array.isArray(ideas) || !ideas.length || ideas.length > 4) throw new Error('--try: a list of 1 to 4 ideas');
     for (const x of ideas) for (const k of Object.keys(x.rules || {})) if (!TRY_KEYS.includes(k)) throw new Error(`--try: unknown rule "${k}" (allowed: ${TRY_KEYS.join(', ')})`);
+    // skipPairs: [["volume < 0.7x", "weekend"], ...] skips a trade when all conditions of one entry hold (names: PAIR_CONDS)
+    for (const x of ideas) for (const k of ((x.rules || {}).skipPairs || []).flat()) if (!PAIR_CONDS[k]) throw new Error(`--try: unknown condition "${k}" (allowed: ${Object.keys(PAIR_CONDS).join(', ')})`);
     const NOW = { minScore: liveSetting('ENTRY_MIN_SCORE'), beBufferPct: liveSetting('BREAKEVEN_BUFFER_PCT') || 0, maxAdx: liveSetting('ADX_MAX') || null,
       limit: liveSetting('LIMIT_ENTRY_ATR') > 0 ? { atr: liveSetting('LIMIT_ENTRY_ATR'), hours: liveSetting('LIMIT_ENTRY_HOURS') || 4 } : null };
     const all = config.SYMBOLS, n = Math.ceil(all.length / 2), half = [all.slice(0, n), all.slice(n)];
@@ -993,6 +1032,7 @@ async function main() {
     ], series, times, start, now, 'PF3_LAB.md', 'Live setup (score 65, limit 0.3 ATR 4h, BE +0.2%, ' + all.length + ' coins). Volume = the signal candle\'s volume vs its 20-candle average; ADX = 4H ADX(14) at the signal. Weekday / hour rows are the most likely to be noise (picked from the same data).');
   }
   if (LEAK) return leakReport(series, times, start, now);
+  if (PAIR_LAB) return pairLab(series, times, start, now);
   if (MARGIN_LAB) {
     const NOW = { minScore: 65, limit: { atr: 0.3, hours: 4 }, beBufferPct: 0.2 };
     const all = config.SYMBOLS, n = Math.ceil(all.length / 2), A = all.slice(0, n), B = all.slice(n);
@@ -1907,6 +1947,56 @@ function leakReport(series, times, start, end) {
   console.log(L.join('\n'));
 }
 
+// See PAIR_LAB above.
+function pairLab(series, times, start, end) {
+  const P = config.PORTFOLIO, all = config.SYMBOLS, split = Date.UTC(2024, 0, 1);
+  const NOW = { minScore: liveSetting('ENTRY_MIN_SCORE'), beBufferPct: liveSetting('BREAKEVEN_BUFFER_PCT') || 0, maxAdx: liveSetting('ADX_MAX') || null,
+    limit: { atr: liveSetting('LIMIT_ENTRY_ATR'), hours: liveSetting('LIMIT_ENTRY_HOURS') || 4 } };
+  const base = { ...VARIANTS.find(v => v.focus).rules, start: P.STARTING_BALANCE, margin: P.MARGIN_USDT, leverage: P.LEVERAGE, maxOpen: P.MAX_OPEN_POSITIONS, maxSameDir: P.MAX_SAME_DIRECTION, ...NOW };
+  const T = simulate(series, all, times, { ...base, riskUsd: 100, riskPct: null }).tradeList
+    .map(x => ({ ...x, old: x.openedAt < split, x: pairCtx(series, x.symbol, x.sig, x.sigT) }));
+  const names = Object.keys(PAIR_CONDS), hits = names.map(k => T.map(t => !!PAIR_CONDS[k](t.x)));
+  const nOf = (f) => f.reduce((a, v) => a + (v ? 1 : 0), 0);
+  // every pair that says more than one of its conditions alone, with enough trades in both periods
+  const pairs = [];
+  for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+    const idx = []; for (let k = 0; k < T.length; k++) if (hits[i][k] && hits[j][k]) idx.push(k);
+    if (idx.length === nOf(hits[i]) || idx.length === nOf(hits[j])) continue; // one implies the other
+    if (idx.filter(k => T[k].old).length < 40 || idx.filter(k => !T[k].old).length < 40) continue;
+    pairs.push({ name: [names[i], names[j]], idx });
+  }
+  const stat = (idx, pnl) => { let w = 0, l = 0, won = 0; for (const k of idx) { const v = pnl[k]; if (v > 0) { w += v; won++; } else l -= v; } return { n: idx.length, pf: l ? w / l : 9, net: w - l, win: idx.length ? won / idx.length : 0 }; };
+  const oldI = T.map((t, k) => k).filter(k => T[k].old), newI = T.map((t, k) => k).filter(k => !T[k].old), real = T.map(t => t.pnl);
+  for (const p of pairs) { p.oi = p.idx.filter(k => T[k].old); p.ni = p.idx.filter(k => !T[k].old); p.a = stat(p.oi, real); p.b = stat(p.ni, real); }
+  // the same search on shuffled results: how many losing pairs does chance give?
+  let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const shuffled = (ids, out) => { const v = ids.map(k => real[k]); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } ids.forEach((k, i) => { out[k] = v[i]; }); };
+  const count = (pnl) => pairs.filter(p => stat(p.oi, pnl).pf < 1 && stat(p.ni, pnl).pf < 1).length, RUNS = 500;
+  const both = count(real), oldBad = pairs.filter(p => p.a.pf < 1), chance = [];
+  for (let r = 0; r < RUNS; r++) { const pnl = []; shuffled(oldI, pnl); shuffled(newI, pnl); chance.push(count(pnl)); }
+  chance.sort((x, y) => x - y);
+  const row = (n, a, b) => `| ${n} | ${a.n} | ${(a.win * 100).toFixed(0)}% | ${a.pf.toFixed(2)} | ${a.net.toFixed(0)} | ${b.n} | ${(b.win * 100).toFixed(0)}% | ${b.pf.toFixed(2)} | ${b.net.toFixed(0)} |`;
+  const head = ['| | 2020-23: n | win | PF | net | 2024-26: n | win | PF | net |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|'];
+  const D = (t) => new Date(t).toISOString().slice(0, 10);
+  const L = ['# Two weak spots together', '', `Live setup, ${all.length} coins, $100 fixed risk, ${D(start)} -> ${D(end)}, ${T.length} trades. ${names.length} conditions, ${pairs.length} pairs with at least 40 trades in both periods.`, '',
+    ...head, row('all trades', stat(oldI, real), stat(newI, real)), '',
+    `Pairs that lose in both periods: **${both}**. The same search on ${RUNS} random shuffles of the results finds ${chance[Math.floor(RUNS / 2)]} (median), and at least ${both} in ${(chance.filter(c => c >= both).length / RUNS * 100).toFixed(1)}% of the shuffles.`, '',
+    `Pairs that lose in 2020-23: ${oldBad.length}; of those also losing in 2024-26: ${oldBad.filter(p => p.b.pf < 1).length}.`, '',
+    '## Each condition alone', '', ...head, ...names.map((n, i) => row(n, stat(oldI.filter(k => hits[i][k]), real), stat(newI.filter(k => hits[i][k]), real))), '',
+    '## Weakest pairs of 2020-23, and what they did in 2024-26', '', ...head, ...[...pairs].sort((p, q) => p.a.pf - q.a.pf).slice(0, 15).map(p => row(p.name.join(' + '), p.a, p.b)), '',
+    '## Weakest pairs over both periods (worst of the two)', '', ...head, ...[...pairs].sort((p, q) => Math.max(p.a.pf, p.b.pf) - Math.max(q.a.pf, q.b.pf)).slice(0, 15).map(p => row(p.name.join(' + '), p.a, p.b)), ''];
+  console.log(L.join('\n'));
+  // backtest: skip them (freed slots and later signals included)
+  const pick = [], add = (p) => { if (p && !pick.includes(p) && !pick.some(q => q.idx.filter(k => p.idx.includes(k)).length > 0.8 * Math.max(q.idx.length, p.idx.length))) pick.push(p); };
+  for (const p of [...pairs].sort((x, y) => Math.max(x.a.pf, x.b.pf) - Math.max(y.a.pf, y.b.pf))) { if (pick.length >= 5) break; add(p); }
+  const n = Math.ceil(all.length / 2), halves = [['first half', all.slice(0, n)], ['second half', all.slice(n)]], top = pick.map(p => p.name);
+  const V = [['A  live', { ...NOW }], ...top.map(x => ['skip ' + x.join(' + '), { ...NOW, skipPairs: [x] }]), ['skip the first 3', { ...NOW, skipPairs: top.slice(0, 3) }]];
+  for (const [h, list] of halves) V.push([`-- ${h} of the coins --`, null], ...V.filter(v => v[1] && !v[1].coins).map(([m, r]) => [m.replace('A  ', '') + ', ' + h, { ...r, coins: list }]));
+  variantTable('Skipping the weakest pairs vs the live setup', V, series, times, start, end, 'PAIR_LAB.md', 'Robust = better than live over the whole period, in both 20-23 and 24-26, and on both halves of the coins.');
+  const f = path.join(OUT, 'PAIR_LAB.md');
+  fs.writeFileSync(f, L.join('\n') + '\n' + fs.readFileSync(f, 'utf8').replace(/^# /, '## '));
+}
+
 function variantTable(title, V, series, times, start, end, file, note) {
   const live = VARIANTS.find(v => v.focus);
   const P = config.PORTFOLIO;
@@ -1921,7 +2011,7 @@ function variantTable(title, V, series, times, start, end, file, note) {
   L.push(`${title} · ${coins.length} coins · ${new Date(start).toISOString().slice(0, 10)} → ${new Date(end).toISOString().slice(0, 10)} · 4H, live rules otherwise`, '');
   L.push('Per year: fresh 2000 USDT, $100 fixed risk — net $ (worst drop). Compound: 2000 USDT, ' + P.RISK_PCT + '% risk, whole period.', '');
   if (note) L.push(note, '');
-  L.push('variant'.padEnd(42) + years.map(y => pad(y, 14)).join('') + pad('20-23', 8) + pad('24-26', 8) + pad('yrs+', 6) + '  | compound end $ / PF / worst drop / trades');
+  L.push('variant'.padEnd(42) + years.map(y => pad(y, 14)).join('') + pad('20-23', 8) + pad('24-26', 8) + pad('yrs+', 6) + '  | compound end $ / PF / worst drop / trades  | PF 20-23 / 24-26');
   for (const [name, extra] of V) {
     if (!extra) { L.push(name); continue; }
     process.stderr.write(`${name}\n`);
@@ -1934,7 +2024,8 @@ function variantTable(title, V, series, times, start, end, file, note) {
     });
     const c = simulate(series, extra.coins || coins, times, { ...base, ...extra, riskUsd: null, riskPct: extra.cRiskPct || P.RISK_PCT });
     L.push(name.padEnd(42) + cells.join('') + pad(tr.toFixed(0), 8) + pad(te.toFixed(0), 8) + pad(`${w}/${years.length}`, 6) +
-      `  | ${Math.round(P.STARTING_BALANCE + c.net).toLocaleString('en-US')} / ${pf(c).toFixed(2)} / ${c.maxDDPct.toFixed(1)}% / ${c.trades}`);
+      `  | ${Math.round(P.STARTING_BALANCE + c.net).toLocaleString('en-US')} / ${pf(c).toFixed(2)} / ${c.maxDDPct.toFixed(1)}% / ${c.trades}` +
+      `  | ${pf({ tradeList: c.tradeList.filter(x => x.openedAt < Date.UTC(2024, 0, 1)) }).toFixed(2)} / ${pf({ tradeList: c.tradeList.filter(x => x.openedAt >= Date.UTC(2024, 0, 1)) }).toFixed(2)}`);
   }
   const out = L.join('\n');
   console.log(out);

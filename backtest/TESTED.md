@@ -42,6 +42,10 @@ period, in both 2020-23 and 2024-26, and on both halves of the coins.
 | 3 per direction, 1-2 new per candle, 4 open | less money or not robust | SLOT_LAB2, SLOTS |
 | Margin cap as % of the balance | worst drop about 58% | MARGIN_LAB |
 | Graded score | worse than classic | SCORE_GRADED_21, SCORE_LAB |
+| Score 65-69 only with volume >= 1x (ADX < 40 on, 23 coins) | PF 1.56 = live, first half of the coins worse, less money; drop 33% -> 25% | reports/weekly/2026-12-25.md |
+| Score 65-69 only with volume >= 0.7x | PF 1.54 vs 1.56, less money | reports/weekly/2026-12-25.md |
+| Coin cooldown 24h after a stop, both directions | PF 1.58 vs 1.56, no gain on the second half of the coins; 48h does not confirm it | reports/weekly/2026-12-25.md |
+| Coin cooldown 48h after a stop, both directions | PF 1.56 = live, 2024-26 lower, less money | reports/weekly/2026-12-25.md |
 
 ## Coins
 Added: ATOM, ORDI, MANA, HBAR, FIL. Removed: AERO, POPCAT, SUI, 1000BONK (the

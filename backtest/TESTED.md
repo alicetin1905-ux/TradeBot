@@ -46,6 +46,10 @@ period, in both 2020-23 and 2024-26, and on both halves of the coins.
 | Score 65-69 only with volume >= 0.7x | PF 1.54 vs 1.56, less money | reports/weekly/2026-12-25.md |
 | Coin cooldown 24h after a stop, both directions | PF 1.58 vs 1.56, no gain on the second half of the coins; 48h does not confirm it | reports/weekly/2026-12-25.md |
 | Coin cooldown 48h after a stop, both directions | PF 1.56 = live, 2024-26 lower, less money | reports/weekly/2026-12-25.md |
+| ADX >= 15 (ADX < 40 on, 23 coins) | PF 1.58 vs 1.56, but 2020-23 and the second half of the coins worse, less money | reports/weekly/2026-12-27.md |
+| ADX >= 20 (same setup) | PF 1.61 vs 1.56, but second half of the coins 1.43 vs 1.53, much less money | reports/weekly/2026-12-27.md |
+| Runner trails 2 ATR after T2 instead of T3 (targets 1.5 / 2.5 / 3.5R) | PF 1.53 vs 1.56, only the first half of the coins better, less money | reports/weekly/2026-12-27.md |
+| Runner trails 3 ATR after T2 instead of T3 (same setup) | PF 1.49 vs 1.56, less money | reports/weekly/2026-12-27.md |
 
 ## Combinations of two weak spots (PAIR_LAB, 25 Dec 2026)
 157 pairs of 22 conditions on 1,923 trades. Three lose in both periods (chance gives 0, and 3 or more in 2% of

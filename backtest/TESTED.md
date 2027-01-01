@@ -50,6 +50,13 @@ period, in both 2020-23 and 2024-26, and on both halves of the coins.
 | ADX >= 20 (same setup) | PF 1.61 vs 1.56, but second half of the coins 1.43 vs 1.53, much less money | reports/weekly/2026-12-27.md |
 | Runner trails 2 ATR after T2 instead of T3 (targets 1.5 / 2.5 / 3.5R) | PF 1.53 vs 1.56, only the first half of the coins better, less money | reports/weekly/2026-12-27.md |
 | Runner trails 3 ATR after T2 instead of T3 (same setup) | PF 1.49 vs 1.56, less money | reports/weekly/2026-12-27.md |
+| Longs only when the BTC score is >= 25, shorts unchanged (ADX < 40 on, 23 coins) | proposed 2027-01-01, owner decides: PF 1.61 vs 1.55, better in both periods and on both halves of the coins, end balance $92,596 vs $94,360, worst drop 30.0% vs 33.1% (per half 2 to 3 points larger) | reports/weekly/2027-01-01.md |
+| Longs only when the BTC score is > 15 (same setup; neighbour check of the row above) | PF 1.61 vs 1.55, also better everywhere, end balance $95,087; supports the proposal | reports/weekly/2027-01-01.md |
+| Longs only when the BTC score is > 0 (same setup; neighbour check) | PF 1.57 vs 1.55, but 2020-23 worse (1.55 vs 1.58) | reports/weekly/2027-01-01.md |
+| Longs only when the BTC score is > 40 (same setup; neighbour check) | PF 1.59 vs 1.55, but second half of the coins 1.51 vs 1.52, less money | reports/weekly/2027-01-01.md |
+| Long score >= 70, short 65 (retest with ADX < 40 on, 23 coins) | PF 1.49 vs 1.55, worse in both periods and on both halves, less money | reports/weekly/2027-01-01.md |
+| Coin cooldown 48h after any loss (flips too), both directions | PF 1.53 vs 1.55, second half of the coins worse, less money; drop 33% -> 25% | reports/weekly/2027-01-01.md |
+| Coin cooldown 72h after any loss (flips too), both directions | PF 1.51 vs 1.55, second half of the coins worse, less money; drop 33% -> 27% | reports/weekly/2027-01-01.md |
 
 ## Combinations of two weak spots (PAIR_LAB, 25 Dec 2026)
 157 pairs of 22 conditions on 1,923 trades. Three lose in both periods (chance gives 0, and 3 or more in 2% of

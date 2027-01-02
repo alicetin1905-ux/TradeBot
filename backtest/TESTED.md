@@ -66,6 +66,10 @@ period, in both 2020-23 and 2024-26, and on both halves of the coins.
 | Trail 1 / 1.5 / 2 / 4 ATR after T2 instead of T3 | PF 1.55 / 1.53 / 1.52 / 1.51 vs 1.55, second half of the coins worse | TRAIL_TEST |
 | T1 1.5R, T2 2.5 / 2.75 / 3.0R, runner trails 3 ATR after T2 (no T3) | PF 1.48 / 1.52 / 1.52 vs 1.55, $80-83k vs $94k, 2024-26 and the second half of the coins worse | TRAIL_TEST |
 | T2 at 3.0R, T3 3.5R, no trail | PF 1.58, $95k vs $94k, second half of the coins worse (1.50 vs 1.52) | TRAIL_TEST |
+| T1 never further than 100 / 80 / 60% on the margin (10 / 8 / 6% price move) | PF 1.49 / 1.48 / 1.51 vs 1.55, $81-85k vs $94k, both halves of the coins worse | WIDE_STOP_TEST |
+| Stop > 6% (small margin): T1 at 1R / all 1-2-3R / all 1.25-2.25-3.25R | PF 1.52 / 1.48 / 1.50, $80-85k vs $94k | WIDE_STOP_TEST |
+| Stop > 7.5%: T1 at 1R / all 1-2-3R | PF 1.52 / 1.51, $88-89k vs $94k | WIDE_STOP_TEST |
+| All targets capped at 100 / 170 / 250% on the margin | PF 1.46, $82k vs $94k | WIDE_STOP_TEST |
 
 ## Combinations of two weak spots (PAIR_LAB, 25 Dec 2026)
 157 pairs of 22 conditions on 1,923 trades. Three lose in both periods (chance gives 0, and 3 or more in 2% of

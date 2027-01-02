@@ -362,7 +362,17 @@ function simulate(series, symbols, times, rules) {
     return Math.abs(1 - sig.ratio.stop);
   }
 
+  // Nearer targets for a wide stop (= a small position, as the risk per trade is fixed):
+  // R.wideStop { pct, targetsR }: other targets when the stop is at least pct % away;
+  // R.maxTargetPct [t1, t2, t3]: a target never further than this % price move (null = no cap; at 10x, 10% = 100% on the margin).
   function levels(entry, sig) {
+    const lv = baseLevels(entry, sig);
+    const d = Math.abs(1 - lv.stop / entry);
+    if (R.wideStop && d * 100 >= R.wideStop.pct) R.wideStop.targetsR.forEach((m, i) => { lv['t' + (i + 1)] = entry * (1 + sig.bias * d * m); });
+    if (R.maxTargetPct) R.maxTargetPct.forEach((m, i) => { const k = 't' + (i + 1); if (m != null && Math.abs(lv[k] / entry - 1) * 100 > m) lv[k] = entry * (1 + sig.bias * m / 100); });
+    return lv;
+  }
+  function baseLevels(entry, sig) {
     if (R.stopAtr != null && sig.stopParts && R.targetsR) {
       const d = stopDist(sig), at = (m) => entry * (1 + sig.bias * d * m);
       return { stop: entry * (1 - sig.bias * d), t1: at(R.targetsR[0]), t2: at(R.targetsR[1]), t3: at(R.targetsR[2]) };
@@ -792,7 +802,7 @@ const FUND_LAB = args.includes('--fund-lab');
 const TRY = args.includes('--try') ? args[args.indexOf('--try') + 1] : null;
 const TRY_KEYS = ['minScore', 'minScoreLong', 'minScoreShort', 'limit', 'beBufferPct', 'maxAdx', 'minAdx', 'chaseAtr', 'stopAtr', 'targetsR', 'split', 'breakevenAfter',
   'lockT1AfterT2', 'noFlip', 'flipBeforeT1', 'timeStopH', 'timeStopLossOnly', 'neutralExit', 'beAtRoe', 'trail', 'maxOpen', 'maxSameDir', 'maxNewPerCandle', 'btcFilter', 'btcLine', 'btcCool',
-  'volMin', 'volBand', 'tier', 'skipDays', 'skipCloseHours', 'noWeekend', 'coolH', 'coolBothDirs', 'coolAnyLoss', 'streakPause', 'breadth', 'riskByScore', 'groups', 'groupMax', 'ddThrottle', 'coins', 'skipPairs'];
+  'volMin', 'volBand', 'tier', 'skipDays', 'skipCloseHours', 'noWeekend', 'coolH', 'coolBothDirs', 'coolAnyLoss', 'streakPause', 'breadth', 'riskByScore', 'groups', 'groupMax', 'ddThrottle', 'coins', 'skipPairs', 'wideStop', 'maxTargetPct'];
 // --pair-lab: do two weak spots together mark losing trades? Looks for them in 2020-23, checks on
 // 2024-26 and against shuffled results, then backtests skipping the worst ones. Writes PAIR_LAB.md.
 const PAIR_LAB = args.includes('--pair-lab');

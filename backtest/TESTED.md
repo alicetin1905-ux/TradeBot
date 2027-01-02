@@ -60,6 +60,10 @@ period, in both 2020-23 and 2024-26, and on both halves of the coins.
 | Targets 1.6 / 2.8 / 4.2R (live 1.5 / 2.5 / 3.5R) | PF 1.56 vs 1.55, about the same money; 2024-26 and the second half of the coins worse | TP_TEST |
 | Targets 1.5 / 2.5 / 4.2R | PF 1.55 = live, a little less money | TP_TEST |
 | Targets 1.6 / 2.8 / 3.5R | PF 1.58, $98k vs $95k, but the second half of the coins worse | TP_TEST |
+| T3 stays + trail 1 ATR after T2 | PF 1.57 vs 1.55, $99k vs $94k, both periods better, but the second half of the coins worse (1.49 vs 1.52) | TRAIL_TEST |
+| T3 stays + trail 1.5 ATR after T2 | PF 1.57, $99k, same pattern (second half 1.50 vs 1.52) | TRAIL_TEST |
+| T3 stays + trail 2 ATR after T2 | PF 1.56, $97k, second half equal; small gain | TRAIL_TEST |
+| Trail 1 / 1.5 / 2 / 4 ATR after T2 instead of T3 | PF 1.55 / 1.53 / 1.52 / 1.51 vs 1.55, second half of the coins worse | TRAIL_TEST |
 
 ## Combinations of two weak spots (PAIR_LAB, 25 Dec 2026)
 157 pairs of 22 conditions on 1,923 trades. Three lose in both periods (chance gives 0, and 3 or more in 2% of

@@ -328,7 +328,7 @@ function simulate(series, symbols, times, rules) {
     }
     for (const k of ['t1', 't2', 't3']) {
       if (p.filled[k]) continue;
-      if (k === 't3' && R.trail) break; // the runner leaves on the trailing stop instead
+      if (k === 't3' && R.trail && !R.trail.keepT3) break; // the runner leaves on the trailing stop instead (keepT3: whichever comes first)
       if (!(p.bias === 1 ? c.h >= p[k] : c.l <= p[k])) break;
       const q = k === 't3' ? p.qtyRemaining : p.qty * split[k === 't1' ? 0 : 1];
       p.filled[k] = true;

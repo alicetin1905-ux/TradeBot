@@ -57,6 +57,9 @@ period, in both 2020-23 and 2024-26, and on both halves of the coins.
 | Long score >= 70, short 65 (retest with ADX < 40 on, 23 coins) | PF 1.49 vs 1.55, worse in both periods and on both halves, less money | reports/weekly/2027-01-01.md |
 | Coin cooldown 48h after any loss (flips too), both directions | PF 1.53 vs 1.55, second half of the coins worse, less money; drop 33% -> 25% | reports/weekly/2027-01-01.md |
 | Coin cooldown 72h after any loss (flips too), both directions | PF 1.51 vs 1.55, second half of the coins worse, less money; drop 33% -> 27% | reports/weekly/2027-01-01.md |
+| Targets 1.6 / 2.8 / 4.2R (live 1.5 / 2.5 / 3.5R) | PF 1.56 vs 1.55, about the same money; 2024-26 and the second half of the coins worse | TP_TEST |
+| Targets 1.5 / 2.5 / 4.2R | PF 1.55 = live, a little less money | TP_TEST |
+| Targets 1.6 / 2.8 / 3.5R | PF 1.58, $98k vs $95k, but the second half of the coins worse | TP_TEST |
 
 ## Combinations of two weak spots (PAIR_LAB, 25 Dec 2026)
 157 pairs of 22 conditions on 1,923 trades. Three lose in both periods (chance gives 0, and 3 or more in 2% of
